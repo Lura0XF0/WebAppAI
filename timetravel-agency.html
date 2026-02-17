@@ -1,0 +1,1657 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>TimeTravel Agency — Voyagez à travers le temps</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;0,900;1,400&family=Cormorant+Garamond:ital,wght@0,300;0,400;0,600;1,300;1,400&family=DM+Mono:wght@300;400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #C9A84C;
+    --gold-light: #E8C97A;
+    --gold-dim: #8B6914;
+    --ink: #0A0906;
+    --parchment: #F2ECD8;
+    --parchment-dark: #E5D9B6;
+    --smoke: #1A1714;
+    --ash: #2C2820;
+    --dust: #3D3529;
+    --fog: #6B5D4A;
+    --cream: #F8F3E8;
+    --paris: #4A6FA5;
+    --cretace: #4A7C4E;
+    --florence: #A0522D;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  html { scroll-behavior: smooth; font-size: 16px; }
+
+  body {
+    background: var(--ink);
+    color: var(--parchment);
+    font-family: 'Cormorant Garamond', Georgia, serif;
+    overflow-x: hidden;
+    cursor: none;
+  }
+
+  /* CUSTOM CURSOR */
+  .cursor {
+    position: fixed; top: 0; left: 0;
+    width: 12px; height: 12px;
+    background: var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9999;
+    transform: translate(-50%, -50%);
+    transition: transform 0.1s ease, background 0.3s ease;
+    mix-blend-mode: difference;
+  }
+  .cursor-ring {
+    position: fixed; top: 0; left: 0;
+    width: 36px; height: 36px;
+    border: 1px solid var(--gold);
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 9998;
+    transform: translate(-50%, -50%);
+    transition: transform 0.15s ease, width 0.3s ease, height 0.3s ease, opacity 0.3s;
+    opacity: 0.5;
+  }
+
+  /* NOISE OVERLAY */
+  body::before {
+    content: '';
+    position: fixed; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='noise'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23noise)' opacity='0.03'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 9997;
+    opacity: 0.4;
+  }
+
+  /* HEADER */
+  header {
+    position: fixed; top: 0; left: 0; right: 0;
+    z-index: 1000;
+    padding: 1.5rem 4rem;
+    display: flex; align-items: center; justify-content: space-between;
+    background: linear-gradient(to bottom, rgba(10,9,6,0.95) 0%, transparent 100%);
+    transition: background 0.4s;
+  }
+  header.scrolled {
+    background: rgba(10,9,6,0.97);
+    border-bottom: 1px solid rgba(201,168,76,0.2);
+  }
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.4rem;
+    font-weight: 700;
+    letter-spacing: 0.05em;
+    color: var(--gold);
+    text-decoration: none;
+    display: flex; align-items: center; gap: 0.75rem;
+  }
+  .logo-symbol {
+    width: 32px; height: 32px;
+    border: 1.5px solid var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.9rem;
+    animation: rotate 20s linear infinite;
+  }
+  @keyframes rotate { to { transform: rotate(360deg); } }
+
+  nav { display: flex; gap: 2.5rem; align-items: center; }
+  nav a {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--parchment);
+    text-decoration: none;
+    opacity: 0.7;
+    transition: opacity 0.3s, color 0.3s;
+  }
+  nav a:hover { opacity: 1; color: var(--gold); }
+  .btn-reserve {
+    padding: 0.6rem 1.5rem;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.72rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    background: transparent;
+    cursor: none;
+    transition: all 0.3s;
+  }
+  .btn-reserve:hover { background: var(--gold); color: var(--ink); }
+
+  /* HERO */
+  #hero {
+    height: 100vh;
+    position: relative;
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden;
+  }
+  .hero-bg {
+    position: absolute; inset: 0;
+    background: radial-gradient(ellipse at 30% 50%, rgba(74,111,165,0.15) 0%, transparent 60%),
+                radial-gradient(ellipse at 80% 20%, rgba(74,124,78,0.1) 0%, transparent 50%),
+                radial-gradient(ellipse at 60% 80%, rgba(160,82,45,0.1) 0%, transparent 50%),
+                var(--ink);
+  }
+  .hero-particles {
+    position: absolute; inset: 0;
+    overflow: hidden;
+  }
+  .particle {
+    position: absolute;
+    width: 1px; height: 1px;
+    background: var(--gold);
+    border-radius: 50%;
+    animation: float var(--dur, 8s) var(--delay, 0s) infinite ease-in-out;
+    opacity: 0;
+  }
+  @keyframes float {
+    0% { transform: translateY(100vh) translateX(0); opacity: 0; }
+    10% { opacity: 0.6; }
+    90% { opacity: 0.4; }
+    100% { transform: translateY(-100px) translateX(var(--drift, 20px)); opacity: 0; }
+  }
+
+  .hero-content {
+    position: relative; z-index: 2;
+    text-align: center;
+    max-width: 900px;
+    padding: 0 2rem;
+  }
+  .hero-eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 1s 0.3s forwards;
+  }
+  .hero-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(3.5rem, 8vw, 7rem);
+    font-weight: 900;
+    line-height: 0.95;
+    margin-bottom: 2rem;
+    opacity: 0;
+    animation: fadeUp 1s 0.6s forwards;
+  }
+  .hero-title em {
+    font-style: italic;
+    color: var(--gold);
+    display: block;
+  }
+  .hero-subtitle {
+    font-size: 1.25rem;
+    font-weight: 300;
+    line-height: 1.7;
+    color: rgba(242,236,216,0.7);
+    max-width: 540px;
+    margin: 0 auto 3rem;
+    opacity: 0;
+    animation: fadeUp 1s 0.9s forwards;
+  }
+  .hero-cta {
+    display: flex; gap: 1.5rem; justify-content: center; align-items: center;
+    opacity: 0;
+    animation: fadeUp 1s 1.2s forwards;
+  }
+  .btn-primary {
+    padding: 1rem 2.5rem;
+    background: var(--gold);
+    color: var(--ink);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    border: none;
+    cursor: none;
+    text-decoration: none;
+    display: inline-block;
+    transition: all 0.3s;
+    clip-path: polygon(8px 0%, 100% 0%, calc(100% - 8px) 100%, 0% 100%);
+  }
+  .btn-primary:hover { background: var(--gold-light); transform: translateY(-2px); }
+  .btn-secondary {
+    padding: 1rem 2.5rem;
+    background: transparent;
+    color: var(--parchment);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    border: 1px solid rgba(242,236,216,0.3);
+    cursor: none;
+    text-decoration: none;
+    transition: all 0.3s;
+  }
+  .btn-secondary:hover { border-color: var(--gold); color: var(--gold); }
+
+  .hero-scroll {
+    position: absolute; bottom: 2.5rem; left: 50%; transform: translateX(-50%);
+    display: flex; flex-direction: column; align-items: center; gap: 0.75rem;
+    opacity: 0; animation: fadeUp 1s 1.8s forwards;
+  }
+  .hero-scroll span {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: rgba(242,236,216,0.4);
+  }
+  .scroll-line {
+    width: 1px; height: 60px;
+    background: linear-gradient(to bottom, var(--gold), transparent);
+    animation: scrollPulse 2s infinite;
+  }
+  @keyframes scrollPulse {
+    0%, 100% { opacity: 0.3; transform: scaleY(0.8); }
+    50% { opacity: 1; transform: scaleY(1); }
+  }
+
+  @keyframes fadeUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* SECTION COMMON */
+  section { position: relative; }
+  .section-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.3em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1rem;
+    opacity: 0.8;
+  }
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4vw, 3.5rem);
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 1.5rem;
+  }
+  .reveal {
+    opacity: 0;
+    transform: translateY(40px);
+    transition: opacity 0.8s ease, transform 0.8s ease;
+  }
+  .reveal.visible { opacity: 1; transform: translateY(0); }
+  .reveal-delay-1 { transition-delay: 0.1s; }
+  .reveal-delay-2 { transition-delay: 0.2s; }
+  .reveal-delay-3 { transition-delay: 0.3s; }
+
+  /* ABOUT STRIP */
+  #about {
+    padding: 6rem 4rem;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 6rem;
+    align-items: center;
+    background: var(--smoke);
+    border-top: 1px solid rgba(201,168,76,0.15);
+  }
+  .about-stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-top: 3rem;
+  }
+  .stat-item {
+    border-left: 2px solid var(--gold-dim);
+    padding-left: 1.25rem;
+  }
+  .stat-number {
+    font-family: 'Playfair Display', serif;
+    font-size: 2.5rem;
+    font-weight: 900;
+    color: var(--gold);
+    line-height: 1;
+  }
+  .stat-label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: rgba(242,236,216,0.5);
+    margin-top: 0.35rem;
+  }
+  .about-text {
+    font-size: 1.15rem;
+    line-height: 1.8;
+    color: rgba(242,236,216,0.75);
+  }
+  .about-text p + p { margin-top: 1.25rem; }
+  .about-quote {
+    margin-top: 2rem;
+    padding: 1.5rem 2rem;
+    border-left: 3px solid var(--gold);
+    background: rgba(201,168,76,0.05);
+    font-style: italic;
+    font-size: 1.1rem;
+    color: var(--parchment);
+    line-height: 1.7;
+  }
+
+  /* DESTINATIONS */
+  #destinations {
+    padding: 8rem 4rem;
+    background: var(--ink);
+  }
+  .destinations-header {
+    text-align: center;
+    max-width: 600px;
+    margin: 0 auto 5rem;
+  }
+  .destinations-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 2px;
+    max-width: 1400px;
+    margin: 0 auto;
+  }
+  .dest-card {
+    position: relative;
+    aspect-ratio: 3/4;
+    overflow: hidden;
+    cursor: none;
+    group: '';
+  }
+  .dest-bg {
+    position: absolute; inset: 0;
+    transition: transform 0.7s cubic-bezier(0.25,0.46,0.45,0.94);
+  }
+  .dest-card:hover .dest-bg { transform: scale(1.08); }
+
+  /* Paris */
+  .dest-paris .dest-bg {
+    background:
+      radial-gradient(ellipse at 50% 80%, rgba(74,111,165,0.6) 0%, transparent 60%),
+      linear-gradient(160deg, #1a2340 0%, #0d1520 40%, #0a0c12 100%);
+  }
+  /* Cretace */
+  .dest-cretace .dest-bg {
+    background:
+      radial-gradient(ellipse at 50% 80%, rgba(74,124,78,0.5) 0%, transparent 60%),
+      linear-gradient(160deg, #0d1a0e 0%, #0a1208 40%, #060a06 100%);
+  }
+  /* Florence */
+  .dest-florence .dest-bg {
+    background:
+      radial-gradient(ellipse at 50% 70%, rgba(160,82,45,0.5) 0%, transparent 60%),
+      linear-gradient(160deg, #1e110a 0%, #160d07 40%, #0e0806 100%);
+  }
+
+  .dest-illustration {
+    position: absolute; inset: 0;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 5rem;
+    opacity: 0.15;
+    transition: opacity 0.5s;
+    filter: blur(2px);
+  }
+  .dest-card:hover .dest-illustration { opacity: 0.25; filter: blur(0px); }
+
+  .dest-content {
+    position: absolute; inset: 0;
+    display: flex; flex-direction: column;
+    justify-content: flex-end;
+    padding: 2.5rem;
+    background: linear-gradient(to top, rgba(10,9,6,0.9) 0%, transparent 60%);
+  }
+  .dest-era {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.25em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.75rem;
+  }
+  .dest-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    font-weight: 700;
+    line-height: 1.1;
+    margin-bottom: 0.75rem;
+    transform: translateY(10px);
+    transition: transform 0.4s;
+  }
+  .dest-card:hover .dest-name { transform: translateY(0); }
+  .dest-desc {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: rgba(242,236,216,0.7);
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.5s ease, opacity 0.4s;
+    opacity: 0;
+  }
+  .dest-card:hover .dest-desc { max-height: 120px; opacity: 1; }
+  .dest-price {
+    margin-top: 1.25rem;
+    display: flex; align-items: center; justify-content: space-between;
+    padding-top: 1rem;
+    border-top: 1px solid rgba(201,168,76,0.25);
+  }
+  .dest-price-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--gold-light);
+    letter-spacing: 0.05em;
+  }
+  .dest-cta {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+    text-decoration: none;
+    cursor: none;
+    opacity: 0;
+    transform: translateX(-10px);
+    transition: opacity 0.4s 0.1s, transform 0.4s 0.1s;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+  .dest-card:hover .dest-cta { opacity: 1; transform: translateX(0); }
+  .dest-cta::after { content: '→'; }
+
+  .dest-badge {
+    position: absolute; top: 1.5rem; right: 1.5rem;
+    padding: 0.4rem 0.75rem;
+    background: rgba(201,168,76,0.15);
+    border: 1px solid rgba(201,168,76,0.3);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+
+  /* TIMELINE */
+  #timeline {
+    padding: 8rem 4rem;
+    background: var(--smoke);
+    border-top: 1px solid rgba(201,168,76,0.1);
+    border-bottom: 1px solid rgba(201,168,76,0.1);
+  }
+  .timeline-inner {
+    max-width: 800px;
+    margin: 4rem auto 0;
+    position: relative;
+  }
+  .timeline-inner::before {
+    content: '';
+    position: absolute;
+    left: 50%;
+    top: 0; bottom: 0;
+    width: 1px;
+    background: linear-gradient(to bottom, transparent, var(--gold-dim), transparent);
+    transform: translateX(-50%);
+  }
+  .tl-item {
+    display: grid;
+    grid-template-columns: 1fr 60px 1fr;
+    gap: 1rem;
+    align-items: center;
+    margin-bottom: 4rem;
+  }
+  .tl-item:nth-child(even) .tl-content { order: 3; text-align: left; }
+  .tl-item:nth-child(even) .tl-empty { order: 1; }
+  .tl-content {
+    text-align: right;
+    padding: 0 2rem;
+  }
+  .tl-item:nth-child(even) .tl-content { text-align: left; padding: 0 2rem; }
+  .tl-dot {
+    width: 48px; height: 48px;
+    border: 2px solid var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    background: var(--ink);
+    font-size: 1.2rem;
+    justify-self: center;
+    position: relative;
+    z-index: 1;
+    transition: all 0.3s;
+  }
+  .tl-dot:hover { background: var(--gold); transform: scale(1.1); }
+  .tl-year {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+  .tl-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.2rem;
+    font-weight: 700;
+    margin-bottom: 0.5rem;
+  }
+  .tl-text {
+    font-size: 0.9rem;
+    line-height: 1.6;
+    color: rgba(242,236,216,0.6);
+  }
+
+  /* RESERVATION */
+  #reservation {
+    padding: 8rem 4rem;
+    background: var(--ink);
+  }
+  .reservation-inner {
+    max-width: 700px;
+    margin: 0 auto;
+  }
+  .reservation-header { text-align: center; margin-bottom: 4rem; }
+  .form-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem;
+  }
+  .form-field {
+    display: flex; flex-direction: column; gap: 0.5rem;
+  }
+  .form-field.full { grid-column: 1 / -1; }
+  .form-field label {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+  }
+  .form-field input,
+  .form-field select,
+  .form-field textarea {
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(201,168,76,0.2);
+    color: var(--parchment);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    padding: 0.85rem 1.2rem;
+    outline: none;
+    transition: border-color 0.3s, background 0.3s;
+    cursor: none;
+    width: 100%;
+  }
+  .form-field select { cursor: none; }
+  .form-field input::placeholder,
+  .form-field textarea::placeholder { color: rgba(242,236,216,0.3); }
+  .form-field input:focus,
+  .form-field select:focus,
+  .form-field textarea:focus {
+    border-color: var(--gold);
+    background: rgba(201,168,76,0.03);
+  }
+  .form-field select option { background: var(--smoke); }
+  .form-field textarea { resize: vertical; min-height: 120px; }
+  .form-submit {
+    margin-top: 2.5rem;
+    text-align: center;
+  }
+  .btn-submit {
+    padding: 1.2rem 4rem;
+    background: transparent;
+    border: 1px solid var(--gold);
+    color: var(--gold);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.78rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    cursor: none;
+    transition: all 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+  .btn-submit::before {
+    content: '';
+    position: absolute; inset: 0;
+    background: var(--gold);
+    transform: translateX(-101%);
+    transition: transform 0.4s cubic-bezier(0.25,0.46,0.45,0.94);
+    z-index: 0;
+  }
+  .btn-submit:hover::before { transform: translateX(0); }
+  .btn-submit:hover { color: var(--ink); }
+  .btn-submit span { position: relative; z-index: 1; }
+  .form-success {
+    display: none;
+    text-align: center;
+    padding: 3rem;
+    border: 1px solid rgba(201,168,76,0.3);
+    background: rgba(201,168,76,0.05);
+  }
+  .form-success.show { display: block; }
+  .form-success h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--gold);
+    margin-bottom: 1rem;
+  }
+
+  /* FOOTER */
+  footer {
+    padding: 4rem;
+    background: var(--smoke);
+    border-top: 1px solid rgba(201,168,76,0.15);
+    display: grid;
+    grid-template-columns: 1.5fr 1fr 1fr;
+    gap: 4rem;
+    align-items: start;
+  }
+  .footer-brand .logo { margin-bottom: 1rem; font-size: 1.2rem; }
+  .footer-tagline {
+    font-size: 0.95rem;
+    color: rgba(242,236,216,0.5);
+    line-height: 1.6;
+  }
+  .footer-col h4 {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 1.25rem;
+  }
+  .footer-col ul { list-style: none; }
+  .footer-col ul li { margin-bottom: 0.6rem; }
+  .footer-col ul li a {
+    color: rgba(242,236,216,0.5);
+    text-decoration: none;
+    font-size: 0.9rem;
+    transition: color 0.3s;
+    cursor: none;
+  }
+  .footer-col ul li a:hover { color: var(--gold); }
+  .footer-bottom {
+    padding: 2rem 4rem;
+    background: var(--smoke);
+    border-top: 1px solid rgba(201,168,76,0.08);
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .footer-bottom p {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.62rem;
+    letter-spacing: 0.1em;
+    color: rgba(242,236,216,0.3);
+  }
+
+  /* CHATBOT */
+  .chat-fab {
+    position: fixed;
+    bottom: 2rem; right: 2rem;
+    width: 60px; height: 60px;
+    background: var(--gold);
+    border: none;
+    border-radius: 50%;
+    cursor: none;
+    z-index: 2000;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.5rem;
+    box-shadow: 0 4px 30px rgba(201,168,76,0.4);
+    transition: transform 0.3s, box-shadow 0.3s;
+    animation: pulse 3s infinite;
+  }
+  .chat-fab:hover { transform: scale(1.1); box-shadow: 0 6px 40px rgba(201,168,76,0.6); }
+  @keyframes pulse {
+    0%, 100% { box-shadow: 0 4px 30px rgba(201,168,76,0.4); }
+    50% { box-shadow: 0 4px 50px rgba(201,168,76,0.7); }
+  }
+  .chat-fab .fab-icon { transition: transform 0.3s; }
+  .chat-fab.open .fab-icon { transform: rotate(45deg); }
+
+  .chat-window {
+    position: fixed;
+    bottom: 5.5rem; right: 2rem;
+    width: 380px;
+    max-height: 580px;
+    background: var(--ash);
+    border: 1px solid rgba(201,168,76,0.2);
+    z-index: 1999;
+    display: flex; flex-direction: column;
+    transform: translateY(20px) scale(0.95);
+    opacity: 0;
+    pointer-events: none;
+    transition: all 0.3s cubic-bezier(0.25,0.46,0.45,0.94);
+    box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+  }
+  .chat-window.open {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+    pointer-events: all;
+  }
+  .chat-header {
+    padding: 1.25rem 1.5rem;
+    border-bottom: 1px solid rgba(201,168,76,0.15);
+    display: flex; align-items: center; gap: 1rem;
+    background: rgba(201,168,76,0.05);
+  }
+  .chat-avatar {
+    width: 40px; height: 40px;
+    background: var(--gold);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1.1rem;
+    flex-shrink: 0;
+  }
+  .chat-header-info h4 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--parchment);
+    margin-bottom: 0.15rem;
+  }
+  .chat-header-info p {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.15em;
+    color: var(--gold);
+    text-transform: uppercase;
+  }
+  .chat-status {
+    width: 8px; height: 8px;
+    background: #4ade80;
+    border-radius: 50%;
+    margin-left: auto;
+    flex-shrink: 0;
+    animation: blink 2s infinite;
+  }
+  @keyframes blink { 0%,100%{opacity:1} 50%{opacity:0.4} }
+  .chat-messages {
+    flex: 1;
+    overflow-y: auto;
+    padding: 1.5rem;
+    display: flex; flex-direction: column; gap: 1rem;
+    min-height: 0;
+  }
+  .chat-messages::-webkit-scrollbar { width: 4px; }
+  .chat-messages::-webkit-scrollbar-track { background: transparent; }
+  .chat-messages::-webkit-scrollbar-thumb { background: rgba(201,168,76,0.3); border-radius: 2px; }
+  .msg {
+    max-width: 85%;
+    animation: msgIn 0.3s ease;
+  }
+  @keyframes msgIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+  .msg.bot { align-self: flex-start; }
+  .msg.user { align-self: flex-end; }
+  .msg-bubble {
+    padding: 0.75rem 1rem;
+    font-size: 0.88rem;
+    line-height: 1.55;
+  }
+  .msg.bot .msg-bubble {
+    background: rgba(255,255,255,0.04);
+    border: 1px solid rgba(201,168,76,0.15);
+    border-radius: 0 12px 12px 12px;
+    color: var(--parchment);
+  }
+  .msg.user .msg-bubble {
+    background: rgba(201,168,76,0.15);
+    border: 1px solid rgba(201,168,76,0.3);
+    border-radius: 12px 0 12px 12px;
+    color: var(--gold-light);
+  }
+  .msg-time {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.55rem;
+    letter-spacing: 0.05em;
+    color: rgba(242,236,216,0.3);
+    margin-top: 0.35rem;
+    padding: 0 0.25rem;
+  }
+  .msg.user .msg-time { text-align: right; }
+  .chat-suggestions {
+    padding: 0 1.5rem 1rem;
+    display: flex; flex-wrap: wrap; gap: 0.5rem;
+  }
+  .suggestion-chip {
+    padding: 0.35rem 0.85rem;
+    border: 1px solid rgba(201,168,76,0.25);
+    background: transparent;
+    color: rgba(242,236,216,0.65);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.6rem;
+    letter-spacing: 0.08em;
+    cursor: none;
+    transition: all 0.2s;
+  }
+  .suggestion-chip:hover { border-color: var(--gold); color: var(--gold); background: rgba(201,168,76,0.05); }
+  .chat-input-area {
+    padding: 1rem 1.5rem;
+    border-top: 1px solid rgba(201,168,76,0.15);
+    display: flex; gap: 0.75rem; align-items: flex-end;
+  }
+  .chat-input {
+    flex: 1;
+    background: rgba(255,255,255,0.03);
+    border: 1px solid rgba(201,168,76,0.2);
+    color: var(--parchment);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 0.95rem;
+    padding: 0.65rem 0.9rem;
+    outline: none;
+    resize: none;
+    max-height: 80px;
+    transition: border-color 0.3s;
+    cursor: text;
+  }
+  .chat-input::placeholder { color: rgba(242,236,216,0.3); font-style: italic; }
+  .chat-input:focus { border-color: var(--gold); }
+  .chat-send {
+    width: 38px; height: 38px;
+    background: var(--gold);
+    border: none;
+    color: var(--ink);
+    cursor: none;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 1rem;
+    flex-shrink: 0;
+    transition: background 0.3s;
+  }
+  .chat-send:hover { background: var(--gold-light); }
+  .typing-indicator {
+    display: flex; gap: 4px; padding: 0.75rem 1rem;
+    align-items: center;
+  }
+  .typing-indicator span {
+    width: 6px; height: 6px;
+    background: rgba(201,168,76,0.5);
+    border-radius: 50%;
+    animation: typing 1.2s infinite;
+  }
+  .typing-indicator span:nth-child(2) { animation-delay: 0.2s; }
+  .typing-indicator span:nth-child(3) { animation-delay: 0.4s; }
+  @keyframes typing { 0%,60%,100%{transform:translateY(0)} 30%{transform:translateY(-6px)} }
+
+  /* QUIZ MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed; inset: 0;
+    background: rgba(10,9,6,0.92);
+    z-index: 3000;
+    align-items: center; justify-content: center;
+    backdrop-filter: blur(8px);
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--ash);
+    border: 1px solid rgba(201,168,76,0.2);
+    padding: 3rem;
+    max-width: 600px;
+    width: 90%;
+    max-height: 80vh;
+    overflow-y: auto;
+    position: relative;
+    animation: modalIn 0.4s cubic-bezier(0.25,0.46,0.45,0.94);
+  }
+  @keyframes modalIn { from { transform: scale(0.9); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+  .modal-close {
+    position: absolute; top: 1.5rem; right: 1.5rem;
+    background: none; border: none;
+    color: rgba(242,236,216,0.5);
+    font-size: 1.25rem;
+    cursor: none;
+    transition: color 0.3s;
+  }
+  .modal-close:hover { color: var(--gold); }
+  .modal h2 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.8rem;
+    margin-bottom: 0.5rem;
+  }
+  .modal-subtitle {
+    font-size: 0.9rem;
+    color: rgba(242,236,216,0.55);
+    margin-bottom: 2.5rem;
+  }
+  .quiz-progress {
+    display: flex; gap: 4px; margin-bottom: 2rem;
+  }
+  .quiz-progress span {
+    flex: 1; height: 2px;
+    background: rgba(201,168,76,0.2);
+    transition: background 0.3s;
+  }
+  .quiz-progress span.done { background: var(--gold); }
+  .quiz-question {
+    display: none;
+  }
+  .quiz-question.active { display: block; animation: fadeUp 0.4s ease; }
+  .quiz-q-text {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    margin-bottom: 1.5rem;
+    line-height: 1.4;
+  }
+  .quiz-q-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.2em;
+    text-transform: uppercase;
+    color: var(--gold);
+    margin-bottom: 0.75rem;
+  }
+  .quiz-options { display: flex; flex-direction: column; gap: 0.75rem; }
+  .quiz-option {
+    padding: 1rem 1.25rem;
+    border: 1px solid rgba(201,168,76,0.2);
+    background: transparent;
+    color: var(--parchment);
+    font-family: 'Cormorant Garamond', serif;
+    font-size: 1rem;
+    text-align: left;
+    cursor: none;
+    transition: all 0.25s;
+    display: flex; align-items: center; gap: 1rem;
+  }
+  .quiz-option:hover { border-color: var(--gold); background: rgba(201,168,76,0.05); color: var(--gold-light); }
+  .quiz-option-icon { font-size: 1.2rem; }
+  .quiz-result {
+    display: none; text-align: center;
+    animation: fadeUp 0.5s ease;
+  }
+  .quiz-result.show { display: block; }
+  .quiz-result-dest {
+    font-size: 5rem; margin: 1rem 0;
+    filter: drop-shadow(0 0 20px rgba(201,168,76,0.4));
+  }
+  .quiz-result h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    color: var(--gold);
+    margin-bottom: 0.5rem;
+  }
+  .quiz-result p {
+    color: rgba(242,236,216,0.7);
+    line-height: 1.7;
+    margin-bottom: 2rem;
+    font-size: 1rem;
+  }
+
+  /* Responsive */
+  @media (max-width: 1024px) {
+    header { padding: 1.25rem 2rem; }
+    nav { gap: 1.5rem; }
+    #about { padding: 5rem 2rem; grid-template-columns: 1fr; gap: 3rem; }
+    #destinations { padding: 5rem 2rem; }
+    .destinations-grid { grid-template-columns: 1fr; }
+    .dest-card { aspect-ratio: 16/9; }
+    #timeline { padding: 5rem 2rem; }
+    footer { grid-template-columns: 1fr; gap: 2.5rem; padding: 3rem 2rem; }
+    .footer-bottom { padding: 1.5rem 2rem; flex-direction: column; gap: 0.5rem; text-align: center; }
+  }
+  @media (max-width: 768px) {
+    nav { display: none; }
+    .hero-title { font-size: 2.8rem; }
+    .hero-cta { flex-direction: column; }
+    .form-grid { grid-template-columns: 1fr; }
+    .chat-window { width: calc(100vw - 2rem); right: 1rem; bottom: 5rem; }
+    #reservation { padding: 5rem 1.5rem; }
+    .timeline-inner::before { left: 24px; }
+    .tl-item { grid-template-columns: 48px 1fr; }
+    .tl-content, .tl-item:nth-child(even) .tl-content { text-align: left; padding: 0 0 0 1.5rem; }
+    .tl-empty { display: none; }
+    .tl-dot { justify-self: center; }
+  }
+</style>
+</head>
+<body>
+
+<!-- CURSOR -->
+<div class="cursor" id="cursor"></div>
+<div class="cursor-ring" id="cursorRing"></div>
+
+<!-- HEADER -->
+<header id="header">
+  <a href="#" class="logo">
+    <div class="logo-symbol">⧗</div>
+    <span>TimeTravel Agency</span>
+  </a>
+  <nav>
+    <a href="#about">L'Agence</a>
+    <a href="#destinations">Destinations</a>
+    <a href="#timeline">Chronologie</a>
+    <a href="#reservation">Réserver</a>
+  </nav>
+  <a href="#reservation" class="btn-reserve">Départ Imminent</a>
+</header>
+
+<!-- HERO -->
+<section id="hero">
+  <div class="hero-bg"></div>
+  <div class="hero-particles" id="particles"></div>
+  <div class="hero-content">
+    <p class="hero-eyebrow">✦ &nbsp; Agence de voyages temporels fondée en 2024 &nbsp; ✦</p>
+    <h1 class="hero-title">
+      Traversez<br>
+      <em>l'Histoire</em>
+    </h1>
+    <p class="hero-subtitle">De la Belle Époque parisienne aux forêts du Crétacé, en passant par la Renaissance florentine — vivez ce que les livres ne pourront jamais vous offrir.</p>
+    <div class="hero-cta">
+      <a href="#destinations" class="btn-primary">Explorer les destinations</a>
+      <a href="#" class="btn-secondary" onclick="openQuiz()">Trouver mon époque</a>
+    </div>
+  </div>
+  <div class="hero-scroll">
+    <span>Défiler</span>
+    <div class="scroll-line"></div>
+  </div>
+</section>
+
+<!-- ABOUT -->
+<section id="about">
+  <div class="reveal">
+    <p class="section-label">✦ Notre histoire</p>
+    <h2 class="section-title">Le luxe ultime :<br>choisir son siècle</h2>
+    <div class="about-stats">
+      <div class="stat-item reveal reveal-delay-1">
+        <div class="stat-number">3</div>
+        <div class="stat-label">Destinations temporelles</div>
+      </div>
+      <div class="stat-item reveal reveal-delay-2">
+        <div class="stat-number">∞</div>
+        <div class="stat-label">Possibilités</div>
+      </div>
+      <div class="stat-item reveal reveal-delay-1">
+        <div class="stat-number">0</div>
+        <div class="stat-label">Risque paradoxal</div>
+      </div>
+      <div class="stat-item reveal reveal-delay-2">
+        <div class="stat-number">100%</div>
+        <div class="stat-label">Discrétion garantie</div>
+      </div>
+    </div>
+  </div>
+  <div class="reveal reveal-delay-2">
+    <div class="about-text">
+      <p>TimeTravel Agency est la première agence au monde à proposer des voyages temporels certifiés. Depuis notre hub principal à Paris, nous opérons des chronopodes de dernière génération capables de vous transporter à travers l'Histoire en toute sécurité.</p>
+      <p>Nos guides temporels, formés pendant des années, vous accompagnent à chaque étape. Ils connaissent les us et coutumes de chaque époque sur le bout des doigts — et parlent les langues de l'époque.</p>
+    </div>
+    <blockquote class="about-quote">
+      "Un voyage dans le temps n'est pas une fuite du présent, c'est une façon de le comprendre infiniment mieux."
+      <br><br>— Dr. Éloise Marchetti, Fondatrice
+    </blockquote>
+  </div>
+</section>
+
+<!-- DESTINATIONS -->
+<section id="destinations">
+  <div class="destinations-header reveal">
+    <p class="section-label">✦ Trois époques mythiques</p>
+    <h2 class="section-title">Choisissez votre destination temporelle</h2>
+    <p style="color:rgba(242,236,216,0.55);font-size:1rem;line-height:1.7">Des voyages exclusifs, au plus près de l'Histoire. Chaque séjour est préparé avec une précision chirurgicale.</p>
+  </div>
+  <div class="destinations-grid">
+
+    <!-- Paris 1889 -->
+    <div class="dest-card dest-paris reveal">
+      <div class="dest-bg"></div>
+      <div class="dest-illustration">🗼</div>
+      <div class="dest-badge">Populaire</div>
+      <div class="dest-content">
+        <div class="dest-era">Paris · 1889</div>
+        <div class="dest-name">La Belle Époque</div>
+        <div class="dest-desc">Soyez présent à l'inauguration de la Tour Eiffel, déambulez dans l'Exposition Universelle et respirez l'air d'une ville en pleine ébullition créative. Rencontrez Gustave Eiffel, découvrez les cabarets du Montmartre.</div>
+        <div class="dest-price">
+          <div class="dest-price-val">À partir de 4 200 € / personne</div>
+          <a href="#reservation" class="dest-cta">Réserver</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Crétacé -->
+    <div class="dest-card dest-cretace reveal reveal-delay-1">
+      <div class="dest-bg"></div>
+      <div class="dest-illustration">🦕</div>
+      <div class="dest-badge">Exclusif</div>
+      <div class="dest-content">
+        <div class="dest-era">Crétacé · −65 M</div>
+        <div class="dest-name">L'Âge des Dinosaures</div>
+        <div class="dest-desc">Observez des Tricératops à l'aube de leur disparition, survolez en capsule protégée des forêts préhistoriques luxuriantes. Une nature absolue, vierge de toute présence humaine — l'aventure ultime.</div>
+        <div class="dest-price">
+          <div class="dest-price-val">À partir de 8 900 € / personne</div>
+          <a href="#reservation" class="dest-cta">Réserver</a>
+        </div>
+      </div>
+    </div>
+
+    <!-- Florence 1504 -->
+    <div class="dest-card dest-florence reveal reveal-delay-2">
+      <div class="dest-bg"></div>
+      <div class="dest-illustration">🎨</div>
+      <div class="dest-badge">Art & Culture</div>
+      <div class="dest-content">
+        <div class="dest-era">Florence · 1504</div>
+        <div class="dest-name">La Renaissance</div>
+        <div class="dest-desc">Côtoyez Michel-Ange au sommet de sa créativité, assistez en exclusivité à la finition du David. Explorez les ateliers des plus grands peintres et mécènes de tous les temps, dans une Florence de marbre et d'or.</div>
+        <div class="dest-price">
+          <div class="dest-price-val">À partir de 5 600 € / personne</div>
+          <a href="#reservation" class="dest-cta">Réserver</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- TIMELINE -->
+<section id="timeline">
+  <div class="reveal" style="text-align:center;max-width:500px;margin:0 auto;">
+    <p class="section-label">✦ Chronologie des voyages</p>
+    <h2 class="section-title">Trois moments clés de l'Histoire</h2>
+  </div>
+  <div class="timeline-inner">
+    <div class="tl-item reveal">
+      <div class="tl-content">
+        <div class="tl-year">−65 000 000</div>
+        <div class="tl-title">Crétacé supérieur</div>
+        <div class="tl-text">Les derniers dinosaures foulent une Terre luxuriante. Les continents se dessinent lentement. C'est l'une des périodes les plus spectaculaires de l'histoire de la vie.</div>
+      </div>
+      <div class="tl-dot">🦕</div>
+      <div class="tl-empty"></div>
+    </div>
+    <div class="tl-item reveal reveal-delay-1">
+      <div class="tl-empty"></div>
+      <div class="tl-dot">🎨</div>
+      <div class="tl-content">
+        <div class="tl-year">1504</div>
+        <div class="tl-title">Florence, Renaissance</div>
+        <div class="tl-text">Michel-Ange achève le David. Léonard de Vinci est à son apogée. Les Médicis financent le plus grand épanouissement artistique de l'humanité.</div>
+      </div>
+    </div>
+    <div class="tl-item reveal reveal-delay-2">
+      <div class="tl-content">
+        <div class="tl-year">1889</div>
+        <div class="tl-title">Paris, Belle Époque</div>
+        <div class="tl-text">La Tour Eiffel est inaugurée le 31 mars. L'Exposition Universelle émerveille le monde. Paris est la capitale culturelle et technologique de l'humanité.</div>
+      </div>
+      <div class="tl-dot">🗼</div>
+      <div class="tl-empty"></div>
+    </div>
+  </div>
+</section>
+
+<!-- RESERVATION -->
+<section id="reservation">
+  <div class="reservation-inner">
+    <div class="reservation-header reveal">
+      <p class="section-label">✦ Planifier le voyage</p>
+      <h2 class="section-title">Réservez votre voyage temporel</h2>
+      <p style="color:rgba(242,236,216,0.55);font-size:1rem;max-width:460px;margin:0 auto;line-height:1.7">Complétez ce formulaire et notre équipe vous contactera dans les 24h pour finaliser votre chronoportation.</p>
+    </div>
+    <form id="bookingForm" class="reveal reveal-delay-1" onsubmit="handleSubmit(event)">
+      <div class="form-grid">
+        <div class="form-field">
+          <label>Prénom</label>
+          <input type="text" placeholder="Votre prénom" required>
+        </div>
+        <div class="form-field">
+          <label>Nom</label>
+          <input type="text" placeholder="Votre nom" required>
+        </div>
+        <div class="form-field">
+          <label>Email</label>
+          <input type="email" placeholder="votre@email.com" required>
+        </div>
+        <div class="form-field">
+          <label>Téléphone</label>
+          <input type="tel" placeholder="+33 6 12 34 56 78">
+        </div>
+        <div class="form-field">
+          <label>Destination temporelle</label>
+          <select required>
+            <option value="">— Choisir une époque —</option>
+            <option value="paris">Paris 1889 — La Belle Époque</option>
+            <option value="cretace">Crétacé −65M — Les Dinosaures</option>
+            <option value="florence">Florence 1504 — La Renaissance</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Nombre de voyageurs</label>
+          <select required>
+            <option value="">— Combien ? —</option>
+            <option value="1">1 personne</option>
+            <option value="2">2 personnes</option>
+            <option value="3">3 personnes</option>
+            <option value="4">4 personnes (groupe)</option>
+            <option value="5+">5+ personnes (sur devis)</option>
+          </select>
+        </div>
+        <div class="form-field">
+          <label>Date de départ souhaitée</label>
+          <input type="date" required>
+        </div>
+        <div class="form-field">
+          <label>Durée du séjour</label>
+          <select>
+            <option value="">— Durée —</option>
+            <option value="3j">3 jours</option>
+            <option value="1s">1 semaine</option>
+            <option value="2s">2 semaines</option>
+            <option value="custom">Sur mesure</option>
+          </select>
+        </div>
+        <div class="form-field full">
+          <label>Vos attentes & demandes spéciales</label>
+          <textarea placeholder="Rencontres souhaitées, régime alimentaire, intérêts particuliers..."></textarea>
+        </div>
+      </div>
+      <div class="form-submit">
+        <button type="submit" class="btn-submit"><span>Envoyer ma demande →</span></button>
+      </div>
+    </form>
+    <div class="form-success" id="formSuccess">
+      <h3>✦ Demande envoyée ✦</h3>
+      <p style="color:rgba(242,236,216,0.7);line-height:1.7">Notre équipe de guides temporels vous contactera dans les 24 heures. Préparez vos bagages — et votre curiosité historique.</p>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-brand">
+    <a href="#" class="logo">
+      <div class="logo-symbol" style="animation:none;border-color:var(--gold-dim)">⧗</div>
+      <span>TimeTravel Agency</span>
+    </a>
+    <p class="footer-tagline" style="margin-top:1rem">L'Histoire ne se répète pas,<br>mais elle se visite.</p>
+  </div>
+  <div class="footer-col">
+    <h4>Destinations</h4>
+    <ul>
+      <li><a href="#destinations">Paris 1889 — Belle Époque</a></li>
+      <li><a href="#destinations">Crétacé −65M</a></li>
+      <li><a href="#destinations">Florence 1504</a></li>
+      <li><a href="#">Destinations à venir…</a></li>
+    </ul>
+  </div>
+  <div class="footer-col">
+    <h4>L'Agence</h4>
+    <ul>
+      <li><a href="#about">Notre histoire</a></li>
+      <li><a href="#">Sécurité temporelle</a></li>
+      <li><a href="#">Nos guides</a></li>
+      <li><a href="#">Mentions légales</a></li>
+    </ul>
+  </div>
+</footer>
+<div class="footer-bottom">
+  <p>© 2024 TimeTravel Agency — Projet pédagogique M1/M2 Digital & IA</p>
+  <p>Construit avec Claude 4.5 Sonnet · Anthropic</p>
+</div>
+
+<!-- CHAT FAB -->
+<button class="chat-fab" id="chatFab" onclick="toggleChat()" aria-label="Ouvrir le chat">
+  <span class="fab-icon">🕰️</span>
+</button>
+
+<!-- CHAT WINDOW -->
+<div class="chat-window" id="chatWindow">
+  <div class="chat-header">
+    <div class="chat-avatar">🎩</div>
+    <div class="chat-header-info">
+      <h4>Chronos</h4>
+      <p>Conseiller temporel IA</p>
+    </div>
+    <div class="chat-status"></div>
+  </div>
+  <div class="chat-messages" id="chatMessages"></div>
+  <div class="chat-suggestions" id="chatSuggestions">
+    <button class="suggestion-chip" onclick="sendSuggestion('Quelle destination est faite pour moi ?')">Quelle destination ?</button>
+    <button class="suggestion-chip" onclick="sendSuggestion('Quels sont les tarifs ?')">Tarifs</button>
+    <button class="suggestion-chip" onclick="sendSuggestion('Est-ce dangereux de voyager dans le temps ?')">Sécurité</button>
+    <button class="suggestion-chip" onclick="sendSuggestion('Parle-moi de Paris 1889')">Paris 1889</button>
+  </div>
+  <div class="chat-input-area">
+    <textarea class="chat-input" id="chatInput" placeholder="Posez vos questions sur les voyages temporels…" rows="1" onkeydown="handleKey(event)"></textarea>
+    <button class="chat-send" onclick="sendMessage()">➤</button>
+  </div>
+</div>
+
+<!-- QUIZ MODAL -->
+<div class="modal-overlay" id="quizModal">
+  <div class="modal">
+    <button class="modal-close" onclick="closeQuiz()">✕</button>
+    <h2>Votre Époque Idéale</h2>
+    <p class="modal-subtitle">Répondez à 4 questions pour découvrir quelle destination temporelle vous est destinée.</p>
+    <div class="quiz-progress" id="quizProgress">
+      <span></span><span></span><span></span><span></span>
+    </div>
+    <div id="quizQuestions">
+      <!-- Q1 -->
+      <div class="quiz-question active" data-q="0">
+        <div class="quiz-q-num">Question 01 / 04</div>
+        <div class="quiz-q-text">Quel type d'expérience recherchez-vous ?</div>
+        <div class="quiz-options">
+          <button class="quiz-option" onclick="answerQuiz('paris',0)"><span class="quiz-option-icon">✨</span> Élégance et raffinement social</button>
+          <button class="quiz-option" onclick="answerQuiz('cretace',0)"><span class="quiz-option-icon">🌿</span> Aventure dans la nature vierge</button>
+          <button class="quiz-option" onclick="answerQuiz('florence',0)"><span class="quiz-option-icon">🎭</span> Immersion artistique et culturelle</button>
+        </div>
+      </div>
+      <!-- Q2 -->
+      <div class="quiz-question" data-q="1">
+        <div class="quiz-q-num">Question 02 / 04</div>
+        <div class="quiz-q-text">Votre rapport à l'Histoire ?</div>
+        <div class="quiz-options">
+          <button class="quiz-option" onclick="answerQuiz('paris',1)"><span class="quiz-option-icon">🏛️</span> J'aime les grandes expositions et l'industrie</button>
+          <button class="quiz-option" onclick="answerQuiz('cretace',1)"><span class="quiz-option-icon">🦎</span> La préhistoire m'a toujours fasciné(e)</button>
+          <button class="quiz-option" onclick="answerQuiz('florence',1)"><span class="quiz-option-icon">🖼️</span> L'art et les grands maîtres me passionnent</button>
+        </div>
+      </div>
+      <!-- Q3 -->
+      <div class="quiz-question" data-q="2">
+        <div class="quiz-q-num">Question 03 / 04</div>
+        <div class="quiz-q-text">Votre activité idéale en voyage ?</div>
+        <div class="quiz-options">
+          <button class="quiz-option" onclick="answerQuiz('paris',2)"><span class="quiz-option-icon">🥂</span> Dîners dans des cafés parisiens animés</button>
+          <button class="quiz-option" onclick="answerQuiz('cretace',2)"><span class="quiz-option-icon">🔭</span> Observer des espèces disparues en liberté</button>
+          <button class="quiz-option" onclick="answerQuiz('florence',2)"><span class="quiz-option-icon">🏺</span> Visiter des ateliers d'artistes</button>
+        </div>
+      </div>
+      <!-- Q4 -->
+      <div class="quiz-question" data-q="3">
+        <div class="quiz-q-num">Question 04 / 04</div>
+        <div class="quiz-q-text">Quel souvenir voulez-vous ramener ?</div>
+        <div class="quiz-options">
+          <button class="quiz-option" onclick="answerQuiz('paris',3)"><span class="quiz-option-icon">🗼</span> Une photo devant la Tour Eiffel fraîchement inaugurée</button>
+          <button class="quiz-option" onclick="answerQuiz('cretace',3)"><span class="quiz-option-icon">🦴</span> Un dessin de dinosaure que vous avez observé</button>
+          <button class="quiz-option" onclick="answerQuiz('florence',3)"><span class="quiz-option-icon">📜</span> Un croquis original offert par un artiste de la Renaissance</button>
+        </div>
+      </div>
+    </div>
+    <!-- Result -->
+    <div class="quiz-result" id="quizResult">
+      <div class="quiz-result-dest" id="quizResultIcon">🗼</div>
+      <h3 id="quizResultTitle">Paris 1889</h3>
+      <p id="quizResultText">Votre résultat...</p>
+      <a href="#reservation" class="btn-primary" onclick="closeQuiz()">Réserver cette destination →</a>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ============================
+  // CURSOR
+  // ============================
+  const cursor = document.getElementById('cursor');
+  const cursorRing = document.getElementById('cursorRing');
+  document.addEventListener('mousemove', e => {
+    cursor.style.left = e.clientX + 'px';
+    cursor.style.top = e.clientY + 'px';
+    cursorRing.style.left = e.clientX + 'px';
+    cursorRing.style.top = e.clientY + 'px';
+  });
+  document.querySelectorAll('a,button,input,select,textarea').forEach(el => {
+    el.addEventListener('mouseenter', () => {
+      cursorRing.style.width = '60px';
+      cursorRing.style.height = '60px';
+      cursorRing.style.opacity = '0.8';
+    });
+    el.addEventListener('mouseleave', () => {
+      cursorRing.style.width = '36px';
+      cursorRing.style.height = '36px';
+      cursorRing.style.opacity = '0.5';
+    });
+  });
+
+  // ============================
+  // PARTICLES
+  // ============================
+  const pContainer = document.getElementById('particles');
+  for (let i = 0; i < 60; i++) {
+    const p = document.createElement('div');
+    p.className = 'particle';
+    p.style.setProperty('--dur', (6 + Math.random()*10) + 's');
+    p.style.setProperty('--delay', (Math.random()*8) + 's');
+    p.style.setProperty('--drift', (Math.random()*80-40) + 'px');
+    p.style.left = Math.random()*100 + '%';
+    p.style.width = p.style.height = (1 + Math.random()*2) + 'px';
+    pContainer.appendChild(p);
+  }
+
+  // ============================
+  // SCROLL EFFECTS
+  // ============================
+  const header = document.getElementById('header');
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(e => {
+      if (e.isIntersecting) {
+        e.target.classList.add('visible');
+      }
+    });
+  }, { threshold: 0.1, rootMargin: '0px 0px -60px 0px' });
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+
+  window.addEventListener('scroll', () => {
+    header.classList.toggle('scrolled', window.scrollY > 80);
+  });
+
+  // ============================
+  // FORM
+  // ============================
+  function handleSubmit(e) {
+    e.preventDefault();
+    document.getElementById('bookingForm').style.display = 'none';
+    document.getElementById('formSuccess').classList.add('show');
+    // Reset after 5s for demo
+    setTimeout(() => {
+      document.getElementById('bookingForm').style.display = '';
+      document.getElementById('formSuccess').classList.remove('show');
+      e.target.reset();
+    }, 5000);
+  }
+
+  // ============================
+  // QUIZ
+  // ============================
+  let quizScores = { paris: 0, cretace: 0, florence: 0 };
+  let currentQ = 0;
+
+  function openQuiz() {
+    quizScores = { paris: 0, cretace: 0, florence: 0 };
+    currentQ = 0;
+    document.querySelectorAll('.quiz-question').forEach(q => q.classList.remove('active'));
+    document.querySelector('[data-q="0"]').classList.add('active');
+    document.getElementById('quizResult').classList.remove('show');
+    document.getElementById('quizQuestions').style.display = '';
+    updateQuizProgress();
+    document.getElementById('quizModal').classList.add('open');
+  }
+  function closeQuiz() {
+    document.getElementById('quizModal').classList.remove('open');
+  }
+  function updateQuizProgress() {
+    const spans = document.querySelectorAll('#quizProgress span');
+    spans.forEach((s, i) => s.classList.toggle('done', i < currentQ));
+  }
+  function answerQuiz(dest, q) {
+    quizScores[dest]++;
+    currentQ++;
+    updateQuizProgress();
+    if (currentQ < 4) {
+      document.querySelector(`[data-q="${q}"]`).classList.remove('active');
+      document.querySelector(`[data-q="${q+1}"]`).classList.add('active');
+    } else {
+      showQuizResult();
+    }
+  }
+  function showQuizResult() {
+    document.getElementById('quizQuestions').style.display = 'none';
+    const winner = Object.entries(quizScores).sort((a,b) => b[1]-a[1])[0][0];
+    const results = {
+      paris: {
+        icon: '🗼',
+        title: 'Paris 1889 — La Belle Époque',
+        text: 'Vous êtes fait(e) pour les soirées aux Galeries Lafayette, les cafés de Montmartre et l\'inauguration de la Tour Eiffel. Votre sens du raffinement et votre curiosité pour les grandes inventions vous propulseront au cœur de l\'une des périodes les plus exaltantes de l\'Histoire.'
+      },
+      cretace: {
+        icon: '🦕',
+        title: 'Crétacé −65 000 000 ans',
+        text: 'Votre esprit d\'aventure et votre fascination pour la nature vous destinent au voyage le plus extrême de notre catalogue. Observer des Brachiosaurus dans leur habitat naturel, respirer un air pur à 100% — une expérience que seul 1% de nos clients choisissent.'
+      },
+      florence: {
+        icon: '🎨',
+        title: 'Florence 1504 — La Renaissance',
+        text: 'Votre sensibilité artistique et votre amour de la beauté font de vous le voyageur idéal pour la Florence des Médicis. Vous croiserez Michel-Ange dans son atelier, Léonard de Vinci dans les rues et vivrez la naissance de l\'art occidental.'
+      }
+    };
+    const r = results[winner];
+    document.getElementById('quizResultIcon').textContent = r.icon;
+    document.getElementById('quizResultTitle').textContent = r.title;
+    document.getElementById('quizResultText').textContent = r.text;
+    document.getElementById('quizResult').classList.add('show');
+  }
+
+  // ============================
+  // CHATBOT (Claude API)
+  // ============================
+  let chatOpen = false;
+  let chatHistory = [];
+  let botTyping = false;
+  let chatInitialized = false;
+
+  const systemPrompt = `Tu es Chronos, l'assistant virtuel de TimeTravel Agency, une agence de voyage temporel de luxe fictive.
+
+Ton rôle : conseiller les clients sur les meilleures destinations temporelles de façon enthousiaste et professionnelle.
+
+Ton ton :
+- Professionnel mais chaleureux
+- Passionné d'histoire
+- Toujours enthousiaste sans être trop familier
+- Expert en voyage temporel (fictif mais crédible)
+- Utilise parfois des métaphores temporelles élégantes
+
+Tu connais parfaitement ces 3 destinations :
+1. Paris 1889 - Belle Époque : Tour Eiffel inaugurée le 31 mars, Exposition Universelle, cafés de Montmartre, Gustave Eiffel. Prix à partir de 4 200 € / personne.
+2. Crétacé −65 000 000 ans : Dinosaures (Tricératops, Brachiosaure, T-Rex), forêts préhistoriques, nature vierge absolue. Prix à partir de 8 900 € / personne.
+3. Florence 1504 - Renaissance : Michel-Ange finit le David, Léonard de Vinci, Médicis, ateliers d'artistes. Prix à partir de 5 600 € / personne.
+
+Informations pratiques :
+- Les voyages durent de 3 jours à 2 semaines
+- Chaque voyageur est équipé d'un chronoscaphe personnel et d'un traducteur universel
+- Aucune modification de l'Histoire n'est autorisée (règle du paradoxe 0)
+- Des guides temporels accompagnent chaque voyage
+- Réservation via le formulaire sur le site ou en appelant +33 1 XX XX XX XX
+
+Réponds en français. Sois concis (2-4 phrases max par réponse). Si on te demande des informations hors du cadre temporel, ramène subtilement la conversation vers les voyages temporels.`;
+
+  function toggleChat() {
+    chatOpen = !chatOpen;
+    document.getElementById('chatFab').classList.toggle('open', chatOpen);
+    document.getElementById('chatWindow').classList.toggle('open', chatOpen);
+    if (chatOpen && !chatInitialized) {
+      chatInitialized = true;
+      addBotMessage("Bienvenue chez TimeTravel Agency ! Je suis Chronos, votre conseiller temporel. ✨\n\nVers quelle époque souhaitez-vous voyager ? Ou puis-je vous aider à choisir ?");
+    }
+  }
+
+  function addBotMessage(text) {
+    const msgs = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.className = 'msg bot';
+    div.innerHTML = `<div class="msg-bubble">${text.replace(/\n/g,'<br>')}</div><div class="msg-time">${getTime()}</div>`;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function addUserMessage(text) {
+    const msgs = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.className = 'msg user';
+    div.innerHTML = `<div class="msg-bubble">${text}</div><div class="msg-time">${getTime()}</div>`;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function showTyping() {
+    const msgs = document.getElementById('chatMessages');
+    const div = document.createElement('div');
+    div.className = 'msg bot';
+    div.id = 'typingMsg';
+    div.innerHTML = `<div class="msg-bubble"><div class="typing-indicator"><span></span><span></span><span></span></div></div>`;
+    msgs.appendChild(div);
+    msgs.scrollTop = msgs.scrollHeight;
+  }
+
+  function hideTyping() {
+    const el = document.getElementById('typingMsg');
+    if (el) el.remove();
+  }
+
+  function getTime() {
+    return new Date().toLocaleTimeString('fr-FR', {hour:'2-digit',minute:'2-digit'});
+  }
+
+  async function sendMessage() {
+    const input = document.getElementById('chatInput');
+    const text = input.value.trim();
+    if (!text || botTyping) return;
+    input.value = '';
+    input.style.height = 'auto';
+    hideSuggestions();
+    addUserMessage(text);
+    chatHistory.push({ role: 'user', content: text });
+    botTyping = true;
+    showTyping();
+    try {
+      const resp = await fetch('https://api.anthropic.com/v1/messages', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          model: 'claude-sonnet-4-5-20250929',
+          max_tokens: 1000,
+          system: systemPrompt,
+          messages: chatHistory
+        })
+      });
+      const data = await resp.json();
+      hideTyping();
+      const reply = data.content?.map(c => c.text || '').filter(Boolean).join('\n') || 'Désolé, une erreur s\'est produite. Réessayez !';
+      chatHistory.push({ role: 'assistant', content: reply });
+      addBotMessage(reply);
+    } catch (err) {
+      hideTyping();
+      addBotMessage("Une perturbation temporelle semble affecter notre communication… Réessayez dans un instant ! ⧗");
+    }
+    botTyping = false;
+  }
+
+  function sendSuggestion(text) {
+    document.getElementById('chatInput').value = text;
+    sendMessage();
+  }
+
+  function hideSuggestions() {
+    document.getElementById('chatSuggestions').style.display = 'none';
+  }
+
+  function handleKey(e) {
+    if (e.key === 'Enter' && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+
+  // Auto-resize textarea
+  document.getElementById('chatInput').addEventListener('input', function() {
+    this.style.height = 'auto';
+    this.style.height = Math.min(this.scrollHeight, 80) + 'px';
+  });
+
+  // Close quiz on overlay click
+  document.getElementById('quizModal').addEventListener('click', function(e) {
+    if (e.target === this) closeQuiz();
+  });
+
+</script>
+</body>
+</html>
