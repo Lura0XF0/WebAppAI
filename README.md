@@ -5,17 +5,6 @@
 
 ---
 
-## 👥 Membres du groupe
-
-| Prénom Nom | Rôle |
-|-----------|------|
-| [Membre 1] | Chef de projet / Design |
-| [Membre 2] | Développement frontend |
-| [Membre 3] | Intégration IA / Chatbot |
-| [Membre 4] | Contenu & Documentation |
-
----
-
 ## 🎯 Description
 
 TimeTravel Agency est une webapp interactive présentant une agence de voyage temporel fictive proposant 3 destinations :
